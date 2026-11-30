@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Billetera Stellar</string>
+    <string name="wallet_subtitle">Kotlin Multiplatform + Stellar SDK</string>
+    <string name="language_label">Idioma</string>
+    <string name="lang_system">Predeterminado del sistema</string>
+    <string name="lang_english">Inglés</string>
+    <string name="lang_spanish">Español</string>
+    <string name="generate_keypair">Generar par de claves (Testnet)</string>
+    <string name="public_key_label">Clave pública (ID de cuenta)</string>
+    <string name="no_keypair_yet">Aún no se ha generado un par de claves.</string>
+    <string name="create_passkey">Crear llave de acceso</string>
+    <string name="sign_in_passkey">Iniciar sesión con llave de acceso</string>
+    <string name="passkey_status_idle">Llave de acceso lista (requiere dominio RP y JSON WebAuthn válidos)</string>
+</resources>

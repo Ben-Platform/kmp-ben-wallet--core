@@ -1,0 +1,45 @@
+product:
+  type: kmp/lib
+  # MW single target platform for now, so expect/actual complain, nevermind that
+  platforms: [android]
+
+dependencies:
+  - $compose.foundation: exported
+  - $compose.material3: exported
+  - $kotlin.serialization.json
+  # Stellar KMP SDK (Maven Central)
+  - com.soneso.stellar:stellar-sdk:1.18.0: exported
+  # Koin Multiplatform + Compose ViewModel (BOM 4.2.2)
+  - bom: io.insert-koin:koin-bom:4.2.2
+  - io.insert-koin:koin-core: exported
+  - io.insert-koin:koin-compose: exported
+  - io.insert-koin:koin-compose-viewmodel
+  - com.ionspin.kotlin:bignum:0.3.10
+  # Ktor to math SDK
+  - io.ktor:ktor-client-core:3.3.3
+  # Material 3 extended
+  - org.jetbrains.compose.material:material-icons-extended:1.7.3
+  # QR code support
+  - io.github.alexzhirkevich:qrose:1.3.1
+
+
+dependencies@android:
+  - androidx.activity:activity-compose:1.13.0: exported
+  - androidx.appcompat:appcompat:1.7.1: exported
+  # Android Credential Manager for Passkeys
+  # // 1.6.0 lacks the default-argument constructor that 1.3.0 and 1.5.0 have
+  - androidx.credentials:credentials:1.3.0
+  - androidx.credentials:credentials-play-services-auth:1.3.0
+  - androidx.security:security-crypto:1.1.0
+  - io.insert-koin:koin-android: exported
+  - org.jetbrains.androidx.navigation:navigation-compose:2.10.0-rc01
+  # Google code scanner (Android only) https://developers.google.com/ml-kit/vision/barcode-scanning/code-scanner
+  - com.google.android.gms:play-services-code-scanner:16.1.0
+
+settings:
+  compose:
+    enabled: true
+    resources:
+      packageName: xyz.myben.wallet.core.resources
+  kotlin:
+    serialization: enabled

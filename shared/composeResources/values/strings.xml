@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Stellar Wallet</string>
+    <string name="wallet_subtitle">Kotlin Multiplatform + Stellar SDK</string>
+    <string name="language_label">Language</string>
+    <string name="lang_system">System Default</string>
+    <string name="lang_english">English</string>
+    <string name="lang_spanish">Español</string>
+    <string name="generate_keypair">Generate Testnet KeyPair</string>
+    <string name="public_key_label">Public Key (Account ID)</string>
+    <string name="no_keypair_yet">No keypair generated yet.</string>
+    <string name="create_passkey">Create Passkey</string>
+    <string name="sign_in_passkey">Sign in with Passkey</string>
+    <string name="passkey_status_idle">Passkey ready (requires valid RP domain &amp; WebAuthn JSON)</string>
+</resources>

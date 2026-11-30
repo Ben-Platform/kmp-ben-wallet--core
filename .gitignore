@@ -1,0 +1,38 @@
+# Kotlin Toolchain / Amper build & cache outputs
+build/
+.kotlin/
+.amper/
+
+# Android & packaging outputs
+*.apk
+*.aab
+*.ap_
+*.dex
+local.properties
+
+# IntelliJ IDEA workspace & caches
+.idea/workspace.xml
+.idea/tasks.xml
+.idea/usage.statistics.xml
+.idea/shelf/
+.idea/caches/
+*.iml
+
+# OS & logs
+.DS_Store
+Thumbs.db
+*.log
+
+# Signing
+*.keystore
+keystore.properties
+
+# Bundletool
+bundletool-*
+
+# Secrets (because Kotlin toolchain doesnt yet support local.properties)
+Secrets.kt
+
+#
+README.md
+NOTES.md
