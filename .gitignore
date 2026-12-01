@@ -29,6 +29,10 @@ keystore.properties
 
 # Bundletool
 bundletool-*
+*.apks
+stack.txt
+*.zip
+toc.pb
 
 # Secrets (because Kotlin toolchain doesnt yet support local.properties)
 Secrets.kt

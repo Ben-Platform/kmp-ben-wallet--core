@@ -5,24 +5,22 @@ import com.soneso.stellar.sdk.AssetTypeNative
 import com.soneso.stellar.sdk.Network
 import com.soneso.stellar.sdk.rpc.SorobanServer
 import com.soneso.stellar.sdk.smartaccount.oz.OZSmartAccountKit
-import xyz.myben.wallet.core.config.Config
 import xyz.myben.wallet.util.formatStroopsAsXlm
 
 
 class TokenService(
     private val kit: OZSmartAccountKit
 ) {
-    private val network = Network(Config.NETWORK_PASSPHRASE)
-
     suspend fun getBalance(
         contractId: String,
         asset: Asset = AssetTypeNative
     ): Result<String> = runCatching {
-        SorobanServer(Config.RPC_URL).use { server ->
+        SorobanServer(kit.config.rpcUrl).use { server ->
             val result = server.getSACBalance(
                 contractId,
                 asset,
-                network)
+                Network(kit.config.networkPassphrase)
+            )
 
             result.balanceEntry?.let { entry ->
                 formatStroopsAsXlm(entry.amount)
@@ -41,6 +39,7 @@ class TokenService(
             amount = amount,
             decimals = 7, // Skips the extra on-chain decimals() simulation round-trip
         )
+
 
         require(result.success) {
             result.error ?: "Relayer failed to submit transfer"

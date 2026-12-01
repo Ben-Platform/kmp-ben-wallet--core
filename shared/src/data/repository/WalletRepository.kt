@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import xyz.myben.wallet.data.SupportedAsset
 import xyz.myben.wallet.stellar.TokenService
+import xyz.myben.wallet.util.normalizeDecimalAmount
 
 sealed interface WalletSession {
     data object Disconnected : WalletSession
@@ -120,7 +121,7 @@ class WalletRepository(
         return tokenService.transfer(
             toAddress = toAddress.trim(),
             asset = supportedAsset.asset,
-            amount = amount.trim()
+            amount = normalizeDecimalAmount(amount)
         )
     }
 }

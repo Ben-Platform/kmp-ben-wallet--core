@@ -11,8 +11,10 @@ import org.koin.dsl.module
 import xyz.myben.wallet.core.config.Config
 import xyz.myben.wallet.core.stellar.StellarService
 import xyz.myben.wallet.data.repository.WalletRepository
+import xyz.myben.wallet.stellar.KaleFarmService
 import xyz.myben.wallet.stellar.TokenService
 import xyz.myben.wallet.ui.home.HomeViewModel
+import xyz.myben.wallet.ui.kale.KaleFarmViewModel
 import xyz.myben.wallet.ui.onboarding.OnboardingViewModel
 import xyz.myben.wallet.ui.receive.ReceiveViewModel
 import xyz.myben.wallet.ui.send.SendViewModel
@@ -41,11 +43,13 @@ val commonModule = module {
     }
     single { TokenService( get()) }
     single { WalletRepository(get(), get()) }
+    single { KaleFarmService(get()) }
 
     viewModelOf(::OnboardingViewModel)
     viewModelOf(::HomeViewModel)
     viewModelOf(::ReceiveViewModel)
     viewModelOf(::SendViewModel)
+    viewModelOf(::KaleFarmViewModel)
 }
 
 fun initKoin(appDeclaration: KoinAppDeclaration = {}) = startKoin {

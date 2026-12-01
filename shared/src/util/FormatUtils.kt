@@ -18,6 +18,17 @@ fun truncateAddress(address: String, chars: Int = 4): String {
     return "${address.take(chars)}...${address.takeLast(chars)}"
 }
 
+/**
+* Normalizes user-entered decimal strings (e.g. ".5" -> "0.5", "5." -> "5")
+* so they satisfy strict Stellar KMP SDK regex validation (`^[0-9]+(\.[0-9]+)?$`).
+*/
+fun normalizeDecimalAmount(rawAmount: String): String {
+    val trimmed = rawAmount.trim()
+    if (trimmed.isEmpty()) return ""
+    val withLeadingZero = if (trimmed.startsWith(".")) "0$trimmed" else trimmed
+    return withLeadingZero.removeSuffix(".")
+}
+
 fun formatStroopsAsXlm(stroops: Long): String {
     if (stroops == Long.MIN_VALUE) return "-922337203685.4775808"
     val negative = stroops < 0
