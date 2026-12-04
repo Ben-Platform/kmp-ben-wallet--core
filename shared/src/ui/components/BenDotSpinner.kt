@@ -19,8 +19,6 @@ import kotlin.math.cos
 import kotlin.math.sin
 import xyz.myben.wallet.ui.theme.BenYellowAccent
 
-private val DefaultLightGreen = Color(0xFF9AC06C)
-
 @Composable
 fun BenDotSpinner(
     modifier: Modifier = Modifier,

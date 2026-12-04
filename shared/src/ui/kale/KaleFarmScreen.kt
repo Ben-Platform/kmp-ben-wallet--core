@@ -216,7 +216,7 @@ fun KaleFarmScreen(
                 ) {
                     BenDotSpinner()
                     Text(
-                        text = "Loading KALE farm on Mainnet…",
+                        text = "Loading your KALE farm…",
                         style = MaterialTheme.typography.bodyMedium
                     )
                 }

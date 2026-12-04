@@ -129,6 +129,7 @@ class KaleFarmService(
             )
         )
         val result = kit.transactionOperations.submit(hostFunction, emptyList())
+
         if (!result.success) {
             throw IllegalStateException(result.error ?: "Work submission failed")
         }
@@ -266,19 +267,13 @@ class KaleFarmService(
             durability = SorobanServer.Durability.PERSISTENT
         ) ?: throw IllegalStateException("KALE contract instance not found on ${kit.config.rpcUrl}")
 
-        // MW
-        println("KALE_DEBUG: response.xdr = ${response.xdr}")
-
         val entryXdr = response.xdr
             ?: throw IllegalStateException("Empty XDR from getContractData")
 
         val decoded = LedgerEntryDataXdr.fromXdrBase64(entryXdr)
 
-        // MW
-        println("KALE_DEBUG: decoded = $decoded")
-        val contractDataVal = (decoded as? LedgerEntryDataXdr.ContractData)?.value?.`val`
-        println("KALE_DEBUG: val class = ${contractDataVal?.let { it::class.simpleName }}, val = $contractDataVal")
 
+        val contractDataVal = (decoded as? LedgerEntryDataXdr.ContractData)?.value?.`val`
 
         val instanceStorage = ((decoded as? LedgerEntryDataXdr.ContractData)
             ?.value?.`val` as? SCValXdr.Instance)

@@ -40,7 +40,7 @@ fun BenAvatar(modifier: Modifier = Modifier) {
         Image(
             painter = painterResource(Res.drawable.ben_avatar),
             contentDescription = "Ben Mascot",
-            contentScale = ContentScale.Crop,
+            contentScale = ContentScale.Fit,
             modifier = Modifier
                 .fillMaxSize()
                 .clip(CircleShape)

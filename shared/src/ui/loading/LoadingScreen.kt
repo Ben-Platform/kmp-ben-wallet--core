@@ -15,7 +15,7 @@ import xyz.myben.wallet.ui.components.BenAvatar
 
 @Composable
 fun LoadingScreen(
-    title: String = "Hold Your\nHorses!",
+    title: String = "Hold Your Horses!",
     subtitle: String = "Ben is on his way."
 ) {
     Surface(

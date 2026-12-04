@@ -2,15 +2,11 @@ package xyz.myben.wallet.ui.home
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.automirrored.filled.Send
-import androidx.compose.material.icons.filled.Agriculture
-import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.QrCode
-import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -24,8 +20,10 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
-import xyz.myben.wallet.data.repository.WalletBalances
 import xyz.myben.wallet.data.repository.WalletSession
+import xyz.myben.wallet.ui.components.BalancesCard
+import xyz.myben.wallet.ui.components.BenActionTile
+import xyz.myben.wallet.ui.components.BenDotSpinner
 import xyz.myben.wallet.util.truncateAddress
 
 @Composable
@@ -126,10 +124,7 @@ fun HomeScreen(
                                 enabled = !isRefreshing
                             ) {
                                 if (isRefreshing) {
-                                    CircularProgressIndicator(
-                                        modifier = Modifier.size(20.dp),
-                                        strokeWidth = 2.dp
-                                    )
+                                    BenDotSpinner(modifier = Modifier.size(20.dp))
                                 } else {
                                     Icon(
                                         imageVector = Icons.Default.Refresh,
@@ -148,44 +143,31 @@ fun HomeScreen(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Button(
-                            onClick = onNavigateToSend,
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.Send,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text("Send")
-                        }
+                        BenActionTile(
+                            label = "Send",
+                            icon = Icons.AutoMirrored.Filled.Send,
+                            isPrimary = true,
+                            onClick = onNavigateToSend
+                        )
 
-                        OutlinedButton(
-                            onClick = onNavigateToReceive,
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.QrCode,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text("Receive")
-                        }
+                        BenActionTile(
+                            label = "Receive",
+                            icon = Icons.Default.QrCode,
+                            onClick = onNavigateToReceive
+                        )
 
-                        OutlinedButton(
-                            onClick = onNavigateToKaleFarm,
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Agriculture,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text("Kale")
-                        }
+                        BenActionTile(
+                            label = "Swap",
+                            icon = Icons.Default.SwapHoriz,
+                            enabled = false,
+                            onClick = {}
+                        )
+
+                        BenActionTile(
+                            label = "Farm",
+                            icon = Icons.Default.Agriculture,
+                            onClick = onNavigateToKaleFarm
+                        )
                     }
                 }
 
@@ -197,102 +179,6 @@ fun HomeScreen(
                     text = "Balance error: $error",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.error
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun BalancesCard(
-    balances: WalletBalances,
-) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp)
-    ) {
-        Column(
-            modifier = Modifier.padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "XLM",
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.Medium
-                )
-                Text(
-                    text = "${balances.xlm} XLM",
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "KALE",
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.Medium
-                )
-                Text(
-                    text = "${balances.kale} KALE",
-                    style = MaterialTheme.typography.titleMedium
-                )
-            }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "USDC",
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.Medium
-                )
-                Text(
-                    text = "${balances.usdc} $",
-                    style = MaterialTheme.typography.titleMedium
-                )
-            }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "EURC",
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.Medium
-                )
-                Text(
-                    text = "${balances.eurc} €",
-                    style = MaterialTheme.typography.titleMedium
-                )
-            }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "AQUA",
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.Medium
-                )
-                Text(
-                    text = "${balances.aqua} AQUA",
-                    style = MaterialTheme.typography.titleMedium
                 )
             }
         }
