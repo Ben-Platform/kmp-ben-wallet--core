@@ -9,11 +9,13 @@ import com.soneso.stellar.sdk.smartaccount.oz.StorageAdapter
 import com.soneso.stellar.sdk.smartaccount.oz.WebAuthnProvider
 import kotlinx.coroutines.runBlocking
 import org.koin.android.ext.koin.androidContext
-import xyz.myben.wallet.core.auth.AndroidActivityProvider
 import org.koin.dsl.module
+import xyz.myben.wallet.core.auth.AndroidActivityProvider
 import xyz.myben.wallet.core.config.Config
 import java.io.File
+import java.security.GeneralSecurityException
 import java.security.KeyStore
+import javax.crypto.AEADBadTagException
 
 actual val platformModule = module {
     single { AndroidActivityProvider() }
@@ -25,6 +27,11 @@ actual val platformModule = module {
             AndroidStorageAdapter(context)
         } catch (e: Exception) {
             // Clear orphaned EncryptedSharedPreferences XML files after backup/Keystore mismatch
+            // MW: while the SDK exposes error codes and in this case error code = 8002 (write fail)
+            // we might want to be a bit more explicit since we know this error is caused by the keystore
+            // Caused by: SmartAccountException [8002]: Failed to initialize encrypted storage: null
+            // Caused by: javax.crypto.AEADBadTagException
+            // Caused by: android.security.KeyStoreException: Signature/MAC verification failed
             clearCorruptedEncryptedStorage(context)
             AndroidStorageAdapter(context)
         }
@@ -67,3 +74,9 @@ private fun clearCorruptedEncryptedStorage(context: Context) {
         // check Tink restore
     }
 }
+
+// MW min api 33 = KeyStoreException
+private fun Throwable.isOsKeystoreCorruption(): Boolean =
+    generateSequence(this) { it.cause }.any { cause ->
+        cause is AEADBadTagException || cause is GeneralSecurityException
+    }

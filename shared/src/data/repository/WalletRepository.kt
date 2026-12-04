@@ -18,19 +18,33 @@ sealed interface WalletSession {
 }
 
 data class WalletBalances(
-    val xlm: String = "0.00",
-    val usdc: String = "0.00",
-    val eurc: String = "0.00",
-    val kale: String = "0.00",
-    val aqua: String = "0.00"
+    private val balances: Map<SupportedAsset, String> = emptyMap()
 ) {
-    operator fun get(asset: SupportedAsset): String = when (asset) {
-        SupportedAsset.XLM -> xlm
-        SupportedAsset.USDC -> usdc
-        SupportedAsset.KALE -> kale
-        SupportedAsset.AQUA -> aqua
-        SupportedAsset.EURC -> eurc
+    operator fun get(asset: SupportedAsset): String =
+        balances[asset] ?: DEFAULT_BALANCE
+
+    fun withBalance(asset: SupportedAsset, amount: String): WalletBalances =
+        copy(balances = balances + (asset to amount))
+
+    companion object {
+        const val DEFAULT_BALANCE = "0.00"
+
+        fun fromFetched(fetched: Map<SupportedAsset, String>): WalletBalances =
+            WalletBalances(
+                SupportedAsset.all.associateWith { asset ->
+                    fetched[asset] ?: DEFAULT_BALANCE
+                }
+            )
     }
+
+    fun amountAsDouble(asset: SupportedAsset): Double =
+        this[asset].toDoubleOrNull() ?: 0.0
+
+    fun formattedCode(asset: SupportedAsset): String =
+        listOfNotNull(this[asset], asset.code).joinToString(" ")
+
+    fun formattedSymbol(asset: SupportedAsset): String =
+        listOfNotNull(this[asset], asset.symbol).joinToString(" ")
 }
 
 class WalletRepository(
@@ -94,19 +108,17 @@ class WalletRepository(
 
     suspend fun getBalances(contractId: String): Result<WalletBalances> = runCatching {
         coroutineScope {
-            val xlmDeferred = async { tokenService.getBalance(contractId, SupportedAsset.XLM.asset).getOrThrow() }
-            val usdcDeferred = async { tokenService.getBalance(contractId, SupportedAsset.USDC.asset).getOrThrow() }
-            val eurcDeferred = async { tokenService.getBalance(contractId, SupportedAsset.EURC.asset).getOrThrow() }
-            val kaleDeferred = async { tokenService.getBalance(contractId, SupportedAsset.KALE.asset).getOrThrow() }
-            val aquaDeferred = async { tokenService.getBalance(contractId,SupportedAsset.AQUA.asset).getOrThrow() }
+            val fetched = SupportedAsset.all
+                .map { asset ->
+                    asset to async {
+                        tokenService.getBalance(contractId, asset.asset).getOrThrow()
+                    }
+                }
+                .associate { (asset, deferred) ->
+                    asset to deferred.await()
+                }
 
-            WalletBalances(
-                xlm = xlmDeferred.await(),
-                usdc = usdcDeferred.await(),
-                eurc = eurcDeferred.await(),
-                kale = kaleDeferred.await(),
-                aqua = aquaDeferred.await()
-            )
+            WalletBalances.fromFetched(fetched)
         }
     }
 
@@ -115,8 +127,9 @@ class WalletRepository(
         supportedAsset: SupportedAsset,
         amount: String
     ): Result<String> {
-        val currentSession = _session.value as? WalletSession.Connected
-            ?: return Result.failure(IllegalStateException("Wallet is not connected"))
+        if (_session.value !is WalletSession.Connected) {
+            return Result.failure(IllegalStateException("Wallet is not connected"))
+        }
 
         return tokenService.transfer(
             toAddress = toAddress.trim(),

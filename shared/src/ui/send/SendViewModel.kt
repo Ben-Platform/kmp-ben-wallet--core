@@ -96,15 +96,10 @@ class SendViewModel(
             return
         }
 
-        val available = when (asset) {
-            SupportedAsset.USDC -> _balances.value.usdc.toDoubleOrNull() ?: 0.0
-            SupportedAsset.XLM -> _balances.value.xlm.toDoubleOrNull() ?: 0.0
-            SupportedAsset.AQUA -> _balances.value.aqua.toDoubleOrNull() ?: 0.0
-            SupportedAsset.EURC -> _balances.value.eurc.toDoubleOrNull() ?: 0.0
-            SupportedAsset.KALE -> _balances.value.kale.toDoubleOrNull() ?: 0.0
-        }
+        val available = _balances.value.amountAsDouble(asset)
+        
         if (parsedAmount > available) {
-            _errorMessage.value = "Insufficient ${asset.symbol} balance ($available available)"
+            _errorMessage.value = "Insufficient ${asset.code} balance ($available available)"
             return
         }
 
@@ -128,7 +123,7 @@ class SendViewModel(
         _recipient.value = parsed.address
         parsed.amount?.let { onAmountChange(it) }
         parsed.assetCode?.let { code ->
-            SupportedAsset.all.find { it.symbol.equals(code, ignoreCase = true) }
+            SupportedAsset.all.find { it.code.equals(code, ignoreCase = true) }
                 ?.let { _selectedAsset.value = it }
         }
         _errorMessage.value = null

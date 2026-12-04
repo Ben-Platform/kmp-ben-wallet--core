@@ -28,6 +28,7 @@ import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 import xyz.myben.wallet.data.SupportedAsset
 import xyz.myben.wallet.ui.components.BenDotSpinner
+import xyz.myben.wallet.ui.components.BenTopAppBar
 import xyz.myben.wallet.ui.components.rememberQrScannerLauncher
 import xyz.myben.wallet.util.truncateAddress
 
@@ -52,17 +53,12 @@ fun SendScreen(
     )
 
     Scaffold(
+        contentWindowInsets = WindowInsets.safeDrawing,
         topBar = {
-            TopAppBar(
-                title = { Text("Send") },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack, enabled = !isSending) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back"
-                        )
-                    }
-                }
+            BenTopAppBar(
+                title = "Send",
+                onNavigateBack = onNavigateBack,
+                backEnabled = !isSending
             )
         }
     ) { innerPadding ->
@@ -98,17 +94,17 @@ fun SendScreen(
                             count = SupportedAsset.all.size
                         )
                     ) {
-                        Text(asset.symbol)
+                        Text(asset.code)
                     }
                 }
             }
 
             val availableBalance = when (selectedAsset) {
-                SupportedAsset.XLM -> "${balances.xlm} XLM"
-                SupportedAsset.USDC -> "${balances.usdc} USDC"
-                SupportedAsset.AQUA -> "${balances.aqua} AQUA"
-                SupportedAsset.EURC -> "${balances.eurc} EURC"
-                SupportedAsset.KALE -> "${balances.kale} KALE"
+                SupportedAsset.XLM -> balances.formattedCode(SupportedAsset.XLM)
+                SupportedAsset.USDC -> balances.formattedCode(SupportedAsset.USDC)
+                SupportedAsset.AQUA -> balances.formattedCode(SupportedAsset.AQUA)
+                SupportedAsset.EURC -> balances.formattedCode(SupportedAsset.EURC)
+                SupportedAsset.KALE -> balances.formattedCode(SupportedAsset.KALE)
             }
 
             // Recipient Address Input with Paste Button
@@ -152,7 +148,7 @@ fun SendScreen(
                 OutlinedTextField(
                     value = amount,
                     onValueChange = viewModel::onAmountChange,
-                    label = { Text("Amount (${selectedAsset.symbol})") },
+                    label = { Text("Amount (${selectedAsset.code})") },
                     singleLine = true,
                     enabled = !isSending,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
@@ -206,7 +202,7 @@ fun SendScreen(
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Approve and Send ${selectedAsset.symbol}")
+                    Text("Approve and Send ${selectedAsset.code}")
                 }
             }
 
@@ -252,7 +248,7 @@ private fun TransferSuccessCard(
             )
 
             Text(
-                text = "Sent $amount ${asset.symbol}",
+                text = "Sent $amount ${asset.code}",
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold
             )

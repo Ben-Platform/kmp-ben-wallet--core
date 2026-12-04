@@ -19,8 +19,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import org.koin.compose.viewmodel.koinViewModel
+import xyz.myben.wallet.data.SupportedAsset
 import xyz.myben.wallet.stellar.KaleFarmService
 import xyz.myben.wallet.ui.components.BenDotSpinner
+import xyz.myben.wallet.ui.components.BenTopAppBar
 import xyz.myben.wallet.ui.theme.BenYellowAccent
 
 @Composable
@@ -50,20 +52,15 @@ fun KaleFarmScreen(
         }
     }
 
-    val kaleBalanceDisplay = balances.kale ?: "0"
+    val kaleBalanceDisplay = balances[SupportedAsset.KALE]
 
     Scaffold(
+        contentWindowInsets = WindowInsets.safeDrawing,
         topBar = {
-            TopAppBar(
-                title = { Text("KALE Farm") },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack, enabled = !isSubmitting) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back"
-                        )
-                    }
-                },
+            BenTopAppBar(
+                title = "KALE Farm",
+                onNavigateBack = onNavigateBack,
+                backEnabled = !isSubmitting,
                 actions = {
                     IconButton(
                         onClick = viewModel::refreshAll,
