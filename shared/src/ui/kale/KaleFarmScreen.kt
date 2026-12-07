@@ -6,7 +6,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -24,6 +23,21 @@ import xyz.myben.wallet.stellar.KaleFarmService
 import xyz.myben.wallet.ui.components.BenDotSpinner
 import xyz.myben.wallet.ui.components.BenTopAppBar
 import xyz.myben.wallet.ui.theme.BenYellowAccent
+import kotlin.math.roundToLong
+
+
+fun formatHashRate(hps: Long): String {
+    val units = listOf("H/s", "kH/s", "MH/s", "GH/s", "TH/s")
+    var value = hps.toDouble()
+    var unit = 0
+    while (value >= 1000.0 && unit < units.lastIndex) {
+        value /= 1000.0
+        unit++
+    }
+    if (unit == 0) return "$hps H/s"
+    val rounded = (value * 10).roundToLong() / 10.0   // one decimal place
+    return "$rounded ${units[unit]}"
+}
 
 @Composable
 fun KaleFarmScreen(
@@ -100,6 +114,21 @@ fun KaleFarmScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
+                        // MW processors available
+//                        Column {
+//                            Text(
+//                                text = "# Processors",
+//                                style = MaterialTheme.typography.labelMedium,
+//                                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.75f)
+//                            )
+//                            Text(
+//                                text = (Runtime.getRuntime().availableProcessors()).toString(),
+//                                style = MaterialTheme.typography.headlineSmall,
+//                                fontWeight = FontWeight.Bold,
+//                                color = MaterialTheme.colorScheme.onPrimaryContainer
+//                            )
+//                        }
+
                         Column {
                             Text(
                                 text = "Current Block",
@@ -431,7 +460,7 @@ private fun WorkSection(
                 Column(horizontalAlignment = Alignment.End) {
                     Text("Hash Rate", style = MaterialTheme.typography.labelSmall)
                     Text(
-                        text = "$hashesPerSecond H/s",
+                        text = formatHashRate(hashesPerSecond), // MW
                         style = MaterialTheme.typography.titleMedium,
                         fontFamily = FontFamily.Monospace
                     )

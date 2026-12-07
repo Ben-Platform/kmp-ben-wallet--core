@@ -7,8 +7,10 @@ import com.soneso.stellar.sdk.scval.Scv
 import com.soneso.stellar.sdk.smartaccount.oz.OZSmartAccountKit
 import com.soneso.stellar.sdk.xdr.*
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import xyz.myben.wallet.core.config.Config
 import xyz.myben.wallet.crypto.Keccak256
@@ -43,6 +45,14 @@ data class KaleWorkCandidate(
     val nonce: ULong,
     val leadingZeros: UInt
 )
+
+// Hashes per batch between cancellation checks / progress messages (~ms range per worker).
+private const val BATCH = 4096
+
+private sealed interface MinerEvent {
+    class Progress(val hashes: Int) : MinerEvent
+    class Hit(val nonce: Long, val digest: ByteArray, val zeros: UInt) : MinerEvent
+}
 
 class KaleFarmService(
     private val kit: OZSmartAccountKit
@@ -166,7 +176,11 @@ class KaleFarmService(
         entropy: ByteArray,
         farmerContractAddress: String,
         onNewBest: (KaleWorkCandidate) -> Unit,
-        onStatsUpdate: (hashesPerSecond: Long, totalHashes: Long) -> Unit
+        onStatsUpdate: (hashesPerSecond: Long, totalHashes: Long) -> Unit,
+        // Best zeros already found for this block (e.g. before a pause). Only strictly better hits are reported.
+        initialBestZeros: UInt = 0u,
+        // expect/actual, leave at least 1 for collector/UI
+        threads: Int = 2// defaultMinerThreads()
     ) = withContext(Dispatchers.Default) {
         val farmerBytes = StrKey.decodeContract(farmerContractAddress)
         require(entropy.size == 32) { "Entropy must be 32 bytes" }
@@ -177,59 +191,70 @@ class KaleFarmService(
         // [4..12]  nonce (u64 BE)
         // [12..44] entropy (32B)
         // [44..76] farmer (32B)
-        val preimage = ByteArray(76)
-        val idx = blockIndex.toInt()
-        preimage[0] = (idx ushr 24).toByte()
-        preimage[1] = (idx ushr 16).toByte()
-        preimage[2] = (idx ushr 8).toByte()
-        preimage[3] = idx.toByte()
-        entropy.copyInto(preimage, destinationOffset = 12)
-        farmerBytes.copyInto(preimage, destinationOffset = 44)
-
-        var nonce = Random.nextLong().toULong()
-        var bestZeros = 0u
-        var totalHashes = 0L
-        var batchHashes = 0L
+        val scanner = KaleScanner(blockIndex, entropy, farmerBytes) // immutable, shared by all workers
+        val events = Channel<MinerEvent>(Channel.UNLIMITED)
         val mark = TimeSource.Monotonic.markNow()
-        var lastReportSeconds = 0.0
 
-        while (currentCoroutineContext().isActive) {
-            val n = nonce.toLong()
-            preimage[4] = (n ushr 56).toByte()
-            preimage[5] = (n ushr 48).toByte()
-            preimage[6] = (n ushr 40).toByte()
-            preimage[7] = (n ushr 32).toByte()
-            preimage[8] = (n ushr 24).toByte()
-            preimage[9] = (n ushr 16).toByte()
-            preimage[10] = (n ushr 8).toByte()
-            preimage[11] = n.toByte()
+        // Workers: no shared mutable state at all. They only push small messages into the channel.
+        repeat(threads) {
+            launch {
+                var nonce = Random.nextLong() // each worker starts at its own random 64-bit nonce
+                var best = initialBestZeros.toInt() // this worker's own best; the collector keeps the global one
+                while (isActive) {
+                    var remaining = BATCH
+                    while (remaining > 0) {
+                        val mask = KaleScanner.maskForZeros(best + 1)
+                        val hit = scanner.scan(nonce, remaining, mask)
+                        if (hit < 0) {
+                            nonce += remaining
+                            remaining = 0
+                        } else {
+                            val hitNonce = nonce + hit
+                            nonce = hitNonce + 1
+                            remaining -= hit + 1
 
-            val digest = Keccak256.hash(preimage)
-            val zeros = countLeadingHexZeros(digest)
-
-            if (zeros > bestZeros) {
-                bestZeros = zeros
-                onNewBest(
-                    KaleWorkCandidate(
-                        hash = digest,
-                        nonce = nonce,
-                        leadingZeros = zeros
-                    )
-                )
-            }
-
-            nonce += 1uL
-            totalHashes++
-            batchHashes++
-
-            if (batchHashes >= 4_000L) {
-                val elapsedSec = mark.elapsedNow().inWholeMilliseconds / 1000.0
-                if (elapsedSec - lastReportSeconds >= 0.4) {
-                    val hps = if (elapsedSec > 0) (totalHashes / elapsedSec).toLong() else 0L
-                    onStatsUpdate(hps, totalHashes)
-                    lastReportSeconds = elapsedSec
+                            // Rare path: build the real digest and count zeros authoritatively.
+                            val digest = scanner.digest(hitNonce)
+                            val zeros = countLeadingHexZeros(digest)
+                            if (zeros.toInt() > best) {
+                                best = zeros.toInt()
+                                events.trySend(MinerEvent.Hit(hitNonce, digest, zeros))
+                            }
+                        }
+                    }
+                    events.trySend(MinerEvent.Progress(BATCH))
                 }
-                batchHashes = 0L
+            }
+        }
+
+        // Collector: the only place that touches totals/best and the only caller of the callbacks,
+        // so callbacks are sequential (never concurrent) and best is strictly improving.
+        launch {
+            var totalHashes = 0L
+            var bestZeros = initialBestZeros
+            var lastReportSeconds = 0.0
+            for (event in events) {
+                when (event) {
+                    is MinerEvent.Hit -> if (event.zeros > bestZeros) {
+                        bestZeros = event.zeros
+                        onNewBest(
+                            KaleWorkCandidate(
+                                hash = event.digest,
+                                nonce = event.nonce.toULong(),
+                                leadingZeros = event.zeros
+                            )
+                        )
+                    }
+                    is MinerEvent.Progress -> {
+                        totalHashes += event.hashes
+                        val elapsedSec = mark.elapsedNow().inWholeMilliseconds / 1000.0
+                        if (elapsedSec - lastReportSeconds >= 0.4) {
+                            val hps = if (elapsedSec > 0) (totalHashes / elapsedSec).toLong() else 0L
+                            onStatsUpdate(hps, totalHashes)
+                            lastReportSeconds = elapsedSec
+                        }
+                    }
+                }
             }
         }
     }

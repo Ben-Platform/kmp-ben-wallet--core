@@ -3,6 +3,7 @@ package xyz.myben.wallet.ui.kale
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -17,6 +18,7 @@ import xyz.myben.wallet.stellar.KaleFarmChainState
 import xyz.myben.wallet.stellar.KaleFarmService
 import xyz.myben.wallet.stellar.KaleWorkCandidate
 import xyz.myben.wallet.util.normalizeDecimalAmount
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.math.roundToLong
 import kotlin.time.Clock
 
@@ -217,31 +219,51 @@ class KaleFarmViewModel(
         if (_isMining.value) return
         _isMining.value = true
         _errorMessage.value = null
+        _hashesPerSecond.value = 0L
+        _totalHashes.value = 0L
 
+        val previous = miningJob
         miningJob = viewModelScope.launch {
+            val self = coroutineContext[Job]
+            previous?.cancelAndJoin() // old run must fully finish before this one touches state
             try {
                 kaleFarmService.mineWork(
                     blockIndex = block.index,
                     entropy = block.entropy,
                     farmerContractAddress = session.contractId,
+                    initialBestZeros = _bestCandidate.value?.leadingZeros ?: 0u,
                     onNewBest = { candidate ->
-                        _bestCandidate.value = candidate
+                        val currentBest = _bestCandidate.value?.leadingZeros ?: 0u
+                        if (isActive && candidate.leadingZeros > currentBest) {
+                            _bestCandidate.value = candidate
+                        }
                     },
                     onStatsUpdate = { hps, total ->
-                        _hashesPerSecond.value = hps
-                        _totalHashes.value = total
+                        if (isActive) {
+                            _hashesPerSecond.value = hps
+                            _totalHashes.value = total
+                        }
                     }
                 )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _errorMessage.value = e.message ?: "Mining failed"
             } finally {
-                _isMining.value = false
+                // mineWork has fully stopped here, so no more callbacks can arrive.
+                // Only reset if no newer session has taken over.
+                if (miningJob === self) {
+                    _isMining.value = false
+                    _hashesPerSecond.value = 0L
+                }
             }
         }
     }
 
     fun stopMining() {
         miningJob?.cancel()
-        miningJob = null
         _isMining.value = false
+        _hashesPerSecond.value = 0L
     }
 
     fun submitBestWork() {

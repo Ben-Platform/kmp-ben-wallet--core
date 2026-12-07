@@ -7,6 +7,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ContentCopy
@@ -17,6 +18,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -26,11 +28,13 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
+import xyz.myben.wallet.core.config.Config
 import xyz.myben.wallet.data.SupportedAsset
 import xyz.myben.wallet.ui.components.BenDotSpinner
 import xyz.myben.wallet.ui.components.BenTopAppBar
 import xyz.myben.wallet.ui.components.rememberQrScannerLauncher
 import xyz.myben.wallet.util.truncateAddress
+import java.lang.System.console
 
 @Composable
 fun SendScreen(
@@ -228,6 +232,13 @@ private fun TransferSuccessCard(
     val clipboardManager = LocalClipboardManager.current
     val scope = rememberCoroutineScope()
     var copied by remember { mutableStateOf(false) }
+    //
+    val uriHandler = LocalUriHandler.current
+    var openError by remember { mutableStateOf(false) }
+
+    val explorerUrl = remember(txHash) {
+        "${Config.STELLAR_EXPERT_MAINNET_TX_BASE}/${txHash.trim()}"
+    }
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -264,6 +275,33 @@ private fun TransferSuccessCard(
                 style = MaterialTheme.typography.bodySmall,
                 fontFamily = FontFamily.Monospace
             )
+
+            OutlinedButton(
+                onClick = {
+                    openError = false
+//                    println("[TransferSuccessCard] Opening URI: '$explorerUrl' (handler=${uriHandler::class.simpleName})")
+
+                    runCatching { uriHandler.openUri(explorerUrl) }
+                        .onFailure { openError = true }
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.OpenInNew,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text("View on Stellar Expert")
+            }
+
+            if (openError) {
+                Text(
+                    text = "Could not open browser. Copy the hash below to inspect manually.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error
+                )
+            }
 
             OutlinedButton(
                 onClick = {
