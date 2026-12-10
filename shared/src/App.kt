@@ -18,6 +18,8 @@ import xyz.myben.wallet.ui.loading.LoadingScreen
 import xyz.myben.wallet.ui.onboarding.OnboardingScreen
 import xyz.myben.wallet.ui.receive.ReceiveScreen
 import xyz.myben.wallet.ui.send.SendScreen
+import xyz.myben.wallet.ui.settings.AboutScreen
+import xyz.myben.wallet.ui.settings.SettingsScreen
 import xyz.myben.wallet.ui.theme.BenTheme
 
 private const val NAV_ANIM_DURATION = 260
@@ -108,6 +110,7 @@ fun App(
                     onNavigateToSend = { navController.navigate(WalletRoute.Send) },
                     onNavigateToReceive = { navController.navigate(WalletRoute.Receive) },
                     onNavigateToKaleFarm = { navController.navigate(WalletRoute.KaleFarm) },
+                    onNavigateToSettings = { navController.navigate(WalletRoute.SettingsRoute) },
                     onSignedOut = {
                         navController.navigate(WalletRoute.Onboarding) {
                             popUpTo(WalletRoute.Home) { inclusive = true }
@@ -142,6 +145,19 @@ fun App(
                         if (navController.previousBackStackEntry != null)
                             navController.popBackStack()
                     }
+                )
+            }
+
+            composable<WalletRoute.SettingsRoute> {
+                SettingsScreen(
+                    onNavigateBack = { navController.popBackStack() },
+                    onNavigateToAbout = { navController.navigate(WalletRoute.AboutRoute) }
+                )
+            }
+
+            composable<WalletRoute.AboutRoute> {
+                AboutScreen(
+                    onNavigateBack = { navController.popBackStack() }
                 )
             }
         }

@@ -17,4 +17,10 @@ sealed interface WalletRoute {
 
     @Serializable
     data object KaleFarm : WalletRoute
+
+    @Serializable
+    data object SettingsRoute
+
+    @Serializable
+    data object AboutRoute
 }

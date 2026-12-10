@@ -8,12 +8,11 @@ import com.soneso.stellar.sdk.smartaccount.oz.OZSmartAccountKit
 import com.soneso.stellar.sdk.xdr.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import xyz.myben.wallet.core.config.Config
-import xyz.myben.wallet.crypto.Keccak256
+import xyz.myben.wallet.hal.recommendedMinerThreads
 import kotlin.random.Random
 import kotlin.time.TimeSource
 
@@ -180,7 +179,7 @@ class KaleFarmService(
         // Best zeros already found for this block (e.g. before a pause). Only strictly better hits are reported.
         initialBestZeros: UInt = 0u,
         // expect/actual, leave at least 1 for collector/UI
-        threads: Int = 2// defaultMinerThreads()
+        threads: Int = recommendedMinerThreads
     ) = withContext(Dispatchers.Default) {
         val farmerBytes = StrKey.decodeContract(farmerContractAddress)
         require(entropy.size == 32) { "Entropy must be 32 bytes" }

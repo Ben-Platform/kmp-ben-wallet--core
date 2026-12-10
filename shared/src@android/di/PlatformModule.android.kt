@@ -12,6 +12,8 @@ import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 import xyz.myben.wallet.core.auth.AndroidActivityProvider
 import xyz.myben.wallet.core.config.Config
+import xyz.myben.wallet.hal.AndroidAppInfoProvider
+import xyz.myben.wallet.hal.AppInfoProvider
 import java.io.File
 import java.security.GeneralSecurityException
 import java.security.KeyStore
@@ -54,6 +56,8 @@ actual val platformModule = module {
             }
         }
     }
+
+    single<AppInfoProvider> { AndroidAppInfoProvider(androidContext()) }
 }
 
 private fun clearCorruptedEncryptedStorage(context: Context) {

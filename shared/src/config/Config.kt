@@ -1,7 +1,5 @@
 package xyz.myben.wallet.core.config
 
-import com.soneso.stellar.sdk.Network
-
 object Config {
     // Mainnet settings
     // Network related
@@ -35,6 +33,9 @@ object Config {
 
     // Stellar Explorer
     const val STELLAR_EXPERT_MAINNET_TX_BASE = "https://stellar.expert/explorer/public/tx"
+    // docs, help, etc
+    const val GITBOOK_URL = "https://myben.gitbook.io/"
+    const val GITHUB_URL = "https://github.com/Ben-Platform/kmp-ben-wallet--core"
 }
 
 data class PolicyInfo(

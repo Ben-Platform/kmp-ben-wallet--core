@@ -26,12 +26,14 @@ import xyz.myben.wallet.ui.components.BalancesCard
 import xyz.myben.wallet.ui.components.BenActionTile
 import xyz.myben.wallet.ui.components.BenDotSpinner
 import xyz.myben.wallet.util.truncateAddress
+import androidx.compose.material.icons.outlined.Settings
 
 @Composable
 fun HomeScreen(
     onNavigateToSend: () -> Unit,
     onNavigateToReceive: () -> Unit,
     onNavigateToKaleFarm: () -> Unit,
+    onNavigateToSettings: () -> Unit,
     onSignedOut: () -> Unit,
     viewModel: HomeViewModel = koinViewModel()
 ) {
@@ -62,6 +64,12 @@ fun HomeScreen(
                     )
                 },
                 actions = {
+                    IconButton(onClick = onNavigateToSettings) {
+                        Icon(
+                            imageVector = Icons.Outlined.Settings,
+                            contentDescription = "Settings"
+                        )
+                    }
                     IconButton(onClick = { viewModel.signOut(onSignedOut) }) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.Logout,

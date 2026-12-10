@@ -13,17 +13,22 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.painterResource
 import xyz.myben.wallet.core.resources.Res
 import xyz.myben.wallet.core.resources.ben_avatar
-import xyz.myben.wallet.ui.theme.BenYellowAccent
-import xyz.myben.wallet.ui.theme.BenOliveMedium
 import xyz.myben.wallet.ui.theme.BenOliveLight
+import xyz.myben.wallet.ui.theme.BenOliveMedium
+import xyz.myben.wallet.ui.theme.BenYellowAccent
 
 @Composable
-fun BenAvatar(modifier: Modifier = Modifier) {
+fun BenAvatar(
+    modifier: Modifier = Modifier,
+    mascotScale: Float = 1.35f
+) {
     val outerRingGradient = Brush.verticalGradient(
         colors = listOf(BenOliveLight, BenOliveMedium)
     )
@@ -31,10 +36,7 @@ fun BenAvatar(modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .clip(CircleShape)
-            .background(outerRingGradient)
-            .padding(8.dp)
-            .clip(CircleShape)
-            .border(BorderStroke(2.5.dp, BenYellowAccent), CircleShape),
+            .background(outerRingGradient),
         contentAlignment = Alignment.Center
     ) {
         Image(
@@ -43,7 +45,10 @@ fun BenAvatar(modifier: Modifier = Modifier) {
             contentScale = ContentScale.Fit,
             modifier = Modifier
                 .fillMaxSize()
-                .clip(CircleShape)
+                .graphicsLayer(
+                    scaleX = mascotScale,
+                    scaleY = mascotScale
+                )
         )
     }
 }

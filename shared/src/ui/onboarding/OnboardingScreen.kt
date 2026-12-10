@@ -46,7 +46,7 @@ fun OnboardingScreen(
         ) {
             Spacer(modifier = Modifier.weight(0.8f))
 
-            BenAvatar(modifier = Modifier.size(216.dp))
+            BenAvatar(modifier = Modifier.size(160.dp))
 
             Spacer(modifier = Modifier.height(24.dp))
 

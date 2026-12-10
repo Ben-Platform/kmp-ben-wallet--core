@@ -17,4 +17,6 @@ settings:
         - META-INF/INDEX.LIST
         - META-INF/DEPENDENCIES
     signing: enabled
+    versionName: 1.0.7
+    versionCode: 7
   compose: enabled

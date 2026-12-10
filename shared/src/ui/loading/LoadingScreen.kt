@@ -32,7 +32,7 @@ fun LoadingScreen(
             verticalArrangement = Arrangement.Center
         ) {
 
-            BenAvatar(modifier = Modifier.size(216.dp))
+            BenAvatar(modifier = Modifier.size(160.dp))
 
             Spacer(modifier = Modifier.height(36.dp))
 
